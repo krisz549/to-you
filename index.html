@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kettőnkről</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    min-height: 100vh;
+    background: #101014;
+    color: #f3f0f5;
+    font-family: Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 580px;
+    background: #19191f;
+    border: 1px solid #303039;
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 15px 50px rgba(0,0,0,.3);
+}
+
+.top {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.small {
+    color: #9995a3;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 15px;
+}
+
+h1 {
+    font-size: 30px;
+    font-weight: 500;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #aaa6b1;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    color: #aaa6b1;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.progress {
+    width: 100%;
+    height: 5px;
+    background: #303039;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 35px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #b6a0d4;
+    transition: width .3s ease;
+}
+
+.question {
+    font-size: 21px;
+    line-height: 1.5;
+    margin-bottom: 25px;
+    font-weight: 500;
+}
+
+.answers {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.answer {
+    background: #222229;
+    border: 1px solid #393943;
+    color: #e9e5ed;
+    border-radius: 12px;
+    padding: 17px;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.answer:hover {
+    background: #2c2933;
+    border-color: #8d78a9;
+}
+
+.answer.selected {
+    background: #30293a;
+    border: 1px solid #b6a0d4;
+    color: white;
+}
+
+.next {
+    width: 100%;
+    padding: 16px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 12px;
+    background: #b6a0d4;
+    color: #17131c;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.next:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.next:not(:disabled):hover {
+    background: #cbb8e5;
+}
+
+.footer {
+    text-align: center;
+    color: #77737e;
+    font-size: 12px;
+    margin-top: 25px;
+}
+
+.hidden {
+    display: none;
+}
+
+.result {
+    text-align: center;
+    padding: 15px 0;
+}
+
+.result-icon {
+    font-size: 55px;
+    margin-bottom: 20px;
+}
+
+.result h2 {
+    font-size: 29px;
+    font-weight: 500;
+    margin-bottom: 20px;
+}
+
+.result p {
+    color: #c0bbc8;
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 15px;
+}
+
+.result-note {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #393943;
+    color: #88838f;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+@media(max-width: 480px) {
+    .container {
+        padding: 25px 20px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    .question {
+        font-size: 19px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div id="quiz">
+
+        <div class="top">
+            <div class="small">Egy kis őszinteség</div>
+            <h1>Kettőnkről.</h1>
+            <p class="subtitle">
+                Van néhány kérdésem hozzád.<br>
+                Kérlek, válaszolj őszintén.
+            </p>
+        </div>
+
+        <div class="progress-info">
+            <span id="questionNumber">1 / 9</span>
+            <span id="percentage">11%</span>
+        </div>
+
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div id="questionArea">
+            <div class="question" id="questionText"></div>
+            <div class="answers" id="answers"></div>
+        </div>
+
+        <button class="next" id="nextButton" disabled>
+            Következő
+        </button>
+
+        <div class="footer">
+            Egy válasz után nincs visszalépés.
+        </div>
+
+    </div>
+
+    <div id="result" class="hidden">
+        <div class="top">
+            <div class="small">A válaszaid alapján</div>
+            <h1>Köszönöm az őszinteséged.</h1>
+        </div>
+
+        <div class="result">
+            <div class="result-icon" id="resultIcon"></div>
+            <h2 id="resultTitle"></h2>
+            <p id="resultText"></p>
+
+            <div class="result-note">
+                Ez az eredmény a válaszaid alapján kirajzolódó
+                irányt mutatja. Nem kell minden érzésedet
+                néhány válaszba belesűrítened.
+                A legfontosabb az őszinteséged.
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+// =====================================
+// KÉRDÉSEK ÉS VÁLASZOK
+// =====================================
+
+// Pontozás:
+// +1 = pozitív
+//  0 = közömbös
+// -1 = negatív
+
+const questions = [
+
+{
+    question: "Amikor kettőnkre gondolsz, hogyan érzed magad a kapcsolatunkkal kapcsolatban?",
+    answers: [
+        {
+            text: "Jó érzés, hogy az életem része vagy, és szeretném, ha ez így is maradna.",
+            score: 1
+        },
+        {
+            text: "Fontos vagy nekem, de néha magam sem tudom, mit szeretnék kettőnktől.",
+            score: 0
+        },
+        {
+            text: "Úgy érzem, talán már nem szeretném úgy folytatni ezt a kapcsolatot, ahogy eddig.",
+            score: -1
+        }
+    ]
+},
+
+{
+    question: "Mit éreznél, ha februárig tényleg nem találkoznánk?",
+    answers: [
+        {
+            text: "Hiányoznál, és várnám, hogy újra találkozhassunk.",
+            score: 1
+        },
+        {
+            text: "Rossz lenne, de talán idővel megszoknám a távolságot.",
+            score: 0
+        },
+        {
+            text: "Szerintem nem változtatna sokat azon, ahogyan most érzem magam.",
+            score: -1
+        }
+    ]
+},
+
+{
+    question: "Ha egy ideig nem keresnélek, szerinted észrevennéd a hiányomat?",
+    answers: [
+        {
+            text: "Igen, hiányozna, hogy beszélgetünk, és valószínűleg én is keresnélek.",
+            score: 1
+        },
+        {
+            text: "Talán észrevenném, de nem tudom, hogy én kezdeményeznék-e.",
+            score: 0
+        },
+        {
+            text: "Valószínűleg nem keresnélek, és hagynám, hogy így alakuljon.",
+            score: -1
+        }
+    ]
+},
+
+{
+    question: "Hogyan érzed magad, amikor együtt vagyunk, és minden olyan természetesen alakul közöttünk?",
+    answers: [
+        {
+            text: "Szeretem ezeket a pillanatokat, és szeretnék még több ilyet átélni veled.",
+            score: 1
+        },
+        {
+            text: "Jó érzés, de néha nem tudom, hogyan viszonyuljak hozzád.",
+            score: 0
+        },
+        {
+            text: "Őszintén szólva, már nem érzem annyira fontosnak ezeket a pillanatokat.",
+            score: -1
+        }
+    ]
+},
+
+{
+    question: "Szerinted mennyi minden marad kimondatlanul kettőnk között?",
+    answers: [
+        {
+            text: "Szerintem sok minden, és szeretném, ha könnyebben beszélhetnénk ezekről.",
+            score: 1
+        },
+        {
+            text: "Nem érzem szükségét annak, hogy mindent megbeszéljünk.",
+            score: 0
+        },
+        {
+            text: "Nem igazán szeretnék mélyebben belemenni abba, ami közöttünk van.",
+            score: -1
+        }
+    ]
+},
+
+{
+    question: "Ha februártól megváltozna az, ahogyan most kapcsolatban vagyunk, mit szeretnél?",
+    answers: [
+        {
+            text: "Szeretném, ha megtalálnánk a módját, hogy továbbra is közel maradjunk egymáshoz.",
+            score: 1
+        },
+        {
+            text: "Talán jót tenne mindkettőnknek egy kis változás és távolság.",
+            score: 0
+        },
+        {
+            text: "Szerintem jobb lenne, ha nem próbálnánk mindenáron fenntartani azt, ami most van.",
+            score: -1
+        }
+    ]
+},
+
+{
+    question: "Ha egyre ritkábban keresnélek, te megpróbálnád fenntartani azt, ami közöttünk van?",
+    answers: [
+        {
+            text: "Igen, mert nem szeretném, hogy csak úgy eltávolodjunk egymástól.",
+            score: 1
+        },
+        {
+            text: "Nem tudom, talán hagynám, hogy úgy alakuljon, ahogy alakul.",
+            score: 0
+        },
+        {
+            text: "Valószínűleg nem próbálnám meg megakadályozni a távolodást.",
+            score: -1
+        }
+    ]
+},
+
+{
+    question: "Milyen szerepet szeretnél, hogy betöltsek az életedben a továbbiakban?",
+    answers: [
+        {
+            text: "Szeretném, ha továbbra is fontos része lennél a mindennapjaimnak.",
+            score: 1
+        },
+        {
+            text: "Szeretném, ha megmaradnánk egymásnak, de valamivel távolabbról.",
+            score: 0
+        },
+        {
+            text: "Úgy érzem, jobb lenne, ha már nem lennél olyan része az életemnek, mint most.",
+            score: -1
+        }
+    ]
+},
+
+{
+    question: "Ha teljesen őszinte lennél magaddal, mit mondanál arról, ami kettőnk között van?",
+    answers: [
+        {
+            text: "Van bennem valami, ami miatt nem szeretném elveszíteni ezt a kapcsolatot.",
+            score: 1
+        },
+        {
+            text: "Fontos volt és talán most is fontos, de nem tudom, szeretném-e folytatni.",
+            score: 0
+        },
+        {
+            text: "Azt hiszem, már nem szeretném tovább folytatni ezt a kapcsolatot.",
+            score: -1
+        }
+    ]
+}
+
+];
+
+// =====================================
+// VÁLTOZÓK
+// =====================================
+
+let currentQuestion = 0;
+let selectedAnswer = null;
+let totalScore = 0;
+
+// =====================================
+// ELEMEK
+// =====================================
+
+const questionText = document.getElementById("questionText");
+const answersDiv = document.getElementById("answers");
+const nextButton = document.getElementById("nextButton");
+const questionNumber = document.getElementById("questionNumber");
+const percentage = document.getElementById("percentage");
+const progressBar = document.getElementById("progressBar");
+
+// =====================================
+// KÉRDÉS MEGJELENÍTÉSE
+// =====================================
+
+function showQuestion() {
+
+    selectedAnswer = null;
+    nextButton.disabled = true;
+
+    const q = questions[currentQuestion];
+
+    questionText.textContent = q.question;
+
+    questionNumber.textContent =
+        (currentQuestion + 1) + " / " + questions.length;
+
+    const percent = Math.round(
+        ((currentQuestion + 1) / questions.length) * 100
+    );
+
+    percentage.textContent = percent + "%";
+    progressBar.style.width = percent + "%";
+
+    answersDiv.innerHTML = "";
+
+    q.answers.forEach((answer, index) => {
+
+        const button = document.createElement("button");
+
+        button.className = "answer";
+        button.textContent = answer.text;
+
+        button.addEventListener("click", () => {
+
+            document.querySelectorAll(".answer").forEach(btn => {
+                btn.classList.remove("selected");
+            });
+
+            button.classList.add("selected");
+
+            selectedAnswer = index;
+            nextButton.disabled = false;
+
+        });
+
+        answersDiv.appendChild(button);
+
+    });
+
+}
+
+// =====================================
+// KÖVETKEZŐ KÉRDÉS
+// =====================================
+
+nextButton.addEventListener("click", () => {
+
+    if (selectedAnswer === null) return;
+
+    // A választ véglegesen rögzítjük.
+    const answer =
+        questions[currentQuestion].answers[selectedAnswer];
+
+    totalScore += answer.score;
+
+    currentQuestion++;
+
+    if (currentQuestion < questions.length) {
+
+        showQuestion();
+
+    } else {
+
+        showResult();
+
+    }
+
+});
+
+// =====================================
+// EREDMÉNY MEGJELENÍTÉSE
+// =====================================
+
+function showResult() {
+
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("result").classList.remove("hidden");
+
+    const icon = document.getElementById("resultIcon");
+    const title = document.getElementById("resultTitle");
+    const text = document.getElementById("resultText");
+
+    if (totalScore >= 5) {
+
+        // POZITÍV EREDMÉNY
+
+        icon.textContent = "❤️";
+        title.textContent = "Maradj.";
+
+        text.textContent =
+            "A válaszaid inkább azt mutatják, hogy szeretnéd, " +
+            "ha továbbra is az életed része maradnék. " +
+            "Talán érdemes tovább építenünk azt, ami közöttünk van.";
+
+    }
+
+    else if (totalScore <= -5) {
+
+        // NEGATÍV EREDMÉNY
+
+        icon.textContent = "🕊️";
+        title.textContent = "Engedjük el egymást.";
+
+        text.textContent =
+            "A válaszaid inkább arra utalnak, hogy számodra " +
+            "talán az lenne a jobb, ha elengednénk egymást. " +
+            "Bármit is érzel, szeretném tiszteletben tartani.";
+
+    }
+
+    else {
+
+        // KÖZÖMBÖS / BIZONYTALAN EREDMÉNY
+
+        icon.textContent = "🌙";
+        title.textContent = "Lépjünk egy kicsit hátrébb.";
+
+        text.textContent =
+            "A válaszaid alapján most talán bizonytalan vagy " +
+            "abban, mit szeretnél kettőnktől. " +
+            "Lehet, hogy egy kis térre és időre lenne szükségünk, " +
+            "hogy mindketten tisztábban lássunk.";
+
+    }
+
+}
+
+// =====================================
+// INDÍTÁS
+// =====================================
+
+showQuestion();
+
+</script>
+
+</body>
+</html>
